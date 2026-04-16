@@ -12,6 +12,9 @@ AI agent's workflow (e.g., as a skill/tool for VS Code Copilot, Cursor, etc.).
 SESSION_DIR="/tmp/subagent_session_$$"
 mkdir -p "$SESSION_DIR"
 
+# Whitelist only the project paths the subagent should touch
+export GEMINI_SUBAGENT_INCLUDE_DIRS="/path/to/project"
+
 # 1. Write the task
 cat > "$SESSION_DIR/subagent_task.txt" << 'EOF'
 You are a code analysis subagent. Analyze the project at /path/to/project.
@@ -130,6 +133,6 @@ Rules:
 | `DISPATCH_AUTH` | Force auth channel | `paid` |
 | `GEMINI_CLI_HOME` | CLI config isolation | `~/.gemini-cli` |
 | `GEMINI_SUBAGENT_MODEL` | Override model | `gemini-3.1-pro-preview` |
-| `GEMINI_SUBAGENT_WORK_FREE` | Free workspace path | `~/.gemini-cli/ws-free` |
-| `GEMINI_SUBAGENT_WORK_PAID` | Paid workspace path | `~/.gemini-cli/ws-paid` |
+| `GEMINI_SUBAGENT_WORK_FREE` | Free workspace path | `~/.gemini-cli/subagent_workspace` |
+| `GEMINI_SUBAGENT_WORK_PAID` | Paid workspace path | `~/.gemini-cli/workspace-paid` |
 | `GEMINI_SUBAGENT_INCLUDE_DIRS` | File access dirs (colon-separated) | `/home/user:/projects` |

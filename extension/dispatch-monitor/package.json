@@ -2,11 +2,15 @@
   "name": "dispatch-monitor",
   "displayName": "Dispatch Monitor",
   "description": "Real-time status bar monitor for Gemini CLI subagent dispatches — watches status files and displays progress in VS Code.",
-  "version": "0.2.0",
+  "version": "0.1.0",
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/user/antigravity-subagent"
+    "url": "https://github.com/gongkouhorse/antigravity-subagent.git"
+  },
+  "homepage": "https://github.com/gongkouhorse/antigravity-subagent/tree/main/extension/dispatch-monitor",
+  "bugs": {
+    "url": "https://github.com/gongkouhorse/antigravity-subagent/issues"
   },
   "engines": {
     "vscode": "^1.85.0"

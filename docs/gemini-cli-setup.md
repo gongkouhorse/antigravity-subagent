@@ -18,7 +18,7 @@ nvm use 22
 ### 2. Install Gemini CLI
 
 ```bash
-npm install -g @anthropic/gemini-cli
+npm install -g @google/gemini-cli
 ```
 
 ### 3. Authenticate
@@ -78,6 +78,18 @@ print('Workspaces registered.')
 "
 ```
 
+## File Access Whitelist
+
+`dispatch.sh` does not expose your whole home directory by default. To let the subagent read or edit real projects, whitelist only the directories it needs:
+
+```bash
+export GEMINI_SUBAGENT_INCLUDE_DIRS="$HOME/Ars_Magna:$HOME/notes"
+```
+
+Keep the whitelist narrow. Do not include `$HOME`, `~/.ssh`, cloud credential folders, or any directory that stores secrets.
+
+If you need the subagent to run broader shell commands such as test runners, extend `skills/cli-subagent/policies/subagent_safety.toml` locally. The published policy only allows a narrow shell subset for metadata and read-only git inspection by default.
+
 ## Dual-Auth Configuration
 
 ### Free Channel (Default)
@@ -97,6 +109,8 @@ GEMINI_API_KEY=your_api_key_here
 EOF
 chmod 600 ~/.gemini-cli/workspace-paid/.env
 ```
+
+Never store `.env` files or Google Cloud service-account JSON keys inside the repository you plan to publish. `.gitignore` catches common names, but many service-account JSON files have arbitrary filenames.
 
 ### How fallback works
 
@@ -126,7 +140,7 @@ export GEMINI_CLI_HOME="$HOME/.gemini-cli"
 This gives Gemini CLI its own config directory (`~/.gemini-cli/.gemini/`) separate from
 the IDE agent's `~/.gemini/`.
 
-The dispatch script sets this automatically for subagent calls.
+The dispatch script honors `GEMINI_CLI_HOME` if you set it. It does not invent a default for you.
 
 ## Troubleshooting
 

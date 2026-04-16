@@ -36,13 +36,15 @@ Verified tool set (with --yolo): read_file, write_file, replace (edit),
 list_directory, grep_search, glob, run_shell_command, google_web_search, web_fetch,
 codebase_investigator, generalist, cli_help, save_memory, activate_skill, plan_mode.
 
-**Security model**: `--yolo` + policy deny. Yolo auto-approves all tools (never hangs
-in headless). Policy deny rules at priority 999 override yolo for dangerous commands:
-rm -rf, sudo, chmod/chown, kill/pkill, reboot, disk ops, curl|bash, package installs.
-Policy file: `policies/subagent_safety.toml`.
+**Security model**: `--yolo` + policy allowlist/deny. Yolo auto-approves allowed tools
+without hanging in headless mode, but the policy keeps shell access on a curated
+read-oriented allowlist and denies everything else by default. Policy file:
+`policies/subagent_safety.toml`.
 
 **File access**: `read_file`/`write_file` limited to configured directories
-(via --include-directories). For system paths — use `run_shell_command` (cat/head) instead.
+(via --include-directories). `GEMINI_SUBAGENT_INCLUDE_DIRS` is empty by default, so users
+must whitelist project paths explicitly. Broader shell/file access now requires a local
+policy extension; the published default keeps shell access narrow on purpose.
 
 ## After dispatch
 

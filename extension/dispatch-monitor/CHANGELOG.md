@@ -1,17 +1,14 @@
 # Changelog
 
-## [0.2.0] - 2026-04-16
+## [0.1.0] - 2026-04-16
 
-### Changed
+### Initial Public Release
+- First public release of Dispatch Monitor
 - Renamed to "Dispatch Monitor" for public release
 - Configuration prefix standardized to `dispatchMonitor.*`
 - Commands standardized to `dispatchMonitor.*`
-
-### Fixed
 - Resource leak: `fs.watchFile` pollers now released when dispatch reaches terminal state (done/failed)
 - Incomplete cleanup: session directory watcher errors now cascade-clean all child file pollers
-
-### Features (inherited from 0.1.x)
 - Real-time status bar monitor for subagent dispatches
 - `BrainWatcher`: recursive filesystem monitoring of brain directory tree
   - `fs.watch` for directory-level events

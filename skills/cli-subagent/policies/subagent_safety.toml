@@ -1,6 +1,6 @@
 # Subagent Safety Policy
 # Loaded via --policy flag in dispatch.sh
-# Principle: broad read access, controlled write/execute
+# Principle: file tools are scoped by --include-directories; shell is allowlist-only.
 
 # === DENY: Destructive shell commands (highest priority) ===
 
@@ -127,15 +127,19 @@ deny_message = "Destructive git operations are prohibited."
 
 [[rule]]
 toolName = "run_shell_command"
-commandPrefix = ["cat ", "head ", "tail ", "wc ", "grep ", "find ", "ls ", "stat ", "file ", "echo ", "printf ", "date", "pwd", "whoami", "uname", "env", "printenv", "id ", "which ", "type "]
+commandRegex = "^\\s*(date|pwd|whoami|uname|id)\\b"
 decision = "allow"
 priority = 100
 
-# === ALLOW: Safe write commands (limited to /tmp) ===
+[[rule]]
+toolName = "run_shell_command"
+commandRegex = "^\\s*(which|type)\\s+"
+decision = "allow"
+priority = 100
 
 [[rule]]
 toolName = "run_shell_command"
-commandRegex = "^(cat|echo|printf|tee)\\s+.*>\\s*/tmp/"
+commandRegex = "^\\s*git\\s+(status|diff|show|log|rev-parse|ls-files|grep|blame|branch\\s+--show-current)\\b"
 decision = "allow"
 priority = 100
 
@@ -160,12 +164,12 @@ toolName = ["google_web_search", "web_fetch"]
 decision = "allow"
 priority = 100
 
-# === CATCH-ALL: Allow remaining shell commands not blocked by deny rules ===
-# Priority 10 (lowest) — deny rules at 999 always take precedence.
-# Without this, auto_edit mode falls back to ask_user for unmatched shell
-# commands, which blocks in headless mode.
+# === CATCH-ALL: Deny remaining shell commands ===
+# Prevents yolo mode from auto-approving arbitrary execution while still
+# allowing the curated read-only command set above.
 
 [[rule]]
 toolName = "run_shell_command"
-decision = "allow"
-priority = 10
+decision = "deny"
+priority = 1
+deny_message = "Shell access is limited to explicitly allowed read-only commands. Whitelist project paths via GEMINI_SUBAGENT_INCLUDE_DIRS and extend the policy locally if you need broader execution."

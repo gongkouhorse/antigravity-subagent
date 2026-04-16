@@ -43,8 +43,9 @@ AUTH_MODE="${DISPATCH_AUTH:-auto}"
 # Model to use (must be specified explicitly — auto routing adds 1.2-14x latency)
 GEMINI_MODEL="${GEMINI_SUBAGENT_MODEL:-gemini-3.1-pro-preview}"
 
-# Include directories for subagent file access
-INCLUDE_DIRS="${GEMINI_SUBAGENT_INCLUDE_DIRS:-$HOME}"
+# Include directories for subagent file access.
+# Empty by default: users must explicitly whitelist project paths.
+INCLUDE_DIRS="${GEMINI_SUBAGENT_INCLUDE_DIRS:-}"
 
 # Timeout (seconds)
 CONNECT_TIMEOUT=60    # start → init event (catches connection failures)
@@ -95,7 +96,7 @@ fi
 
 if [ -z "$GEMINI_BIN" ]; then
   echo "ERROR: gemini CLI not found on PATH" >&2
-  echo "Install with: npm install -g @anthropic/gemini-cli" >&2
+  echo "Install with: npm install -g @google/gemini-cli" >&2
   exit 1
 fi
 
@@ -321,13 +322,21 @@ run_with_watchdog() {
 
   # Build include-directories arguments
   local include_args=()
-  IFS=':' read -ra dirs <<< "$INCLUDE_DIRS"
-  for dir in "${dirs[@]}"; do
-    include_args+=(--include-directories "$dir")
-  done
+  if [ -n "$INCLUDE_DIRS" ]; then
+    IFS=':' read -ra dirs <<< "$INCLUDE_DIRS"
+    for dir in "${dirs[@]}"; do
+      [ -z "$dir" ] && continue
+      include_args+=(--include-directories "$dir")
+    done
+  fi
+
+  local gemini_env=()
+  if [ -n "${GEMINI_CLI_HOME:-}" ]; then
+    gemini_env=(env "GEMINI_CLI_HOME=$GEMINI_CLI_HOME")
+  fi
 
   echo "$prompt" | \
-    ${GEMINI_CLI_HOME:+GEMINI_CLI_HOME="$GEMINI_CLI_HOME"} "$GEMINI_BIN" \
+    "${gemini_env[@]}" "$GEMINI_BIN" \
       -m "$GEMINI_MODEL" \
       -p "Execute the task instructions provided via stdin." \
       -o stream-json \

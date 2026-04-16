@@ -16,7 +16,7 @@ Research, code analysis, log diagnosis, codebase exploration — these are **hig
 
 ### Why Gemini CLI?
 
-If you're already using Antigravity, you have a Google account with access to [Gemini CLI](https://github.com/google-gemini/gemini-cli) — it's free with any Google account. This means **zero additional cost, zero new dependencies**. You already have everything you need.
+If you're already using Antigravity, [Gemini CLI](https://github.com/google-gemini/gemini-cli) is a practical companion tool: no extra orchestration service, just a local CLI plus the Node.js and `jq` dependencies listed below.
 
 Gemini CLI runs headless via `--yolo` mode (auto-approve all tool calls) with a `--policy` file for safety guardrails, making it ideal for unattended subagent execution.
 
@@ -85,7 +85,7 @@ The dispatch system uses the free OAuth channel by default. If it hits a rate li
 ### 1. Install Gemini CLI
 
 ```bash
-npm install -g @anthropic/gemini-cli
+npm install -g @google/gemini-cli
 # Complete first-time authentication:
 gemini
 ```
@@ -126,7 +126,22 @@ print('Workspace registered.')
 "
 ```
 
-### 3. Choose Your Auth Mode
+### 3. Whitelist Project Directories
+
+`dispatch.sh` now defaults to **no extra file-access whitelist**. Without configuration, the subagent can still run inside its isolated workspaces, but `read_file` / `write_file` / `replace` will not reach your actual projects.
+
+Whitelist only the minimum directories the subagent needs:
+
+```bash
+# Example: one repo + one notes directory
+export GEMINI_SUBAGENT_INCLUDE_DIRS="$HOME/Ars_Magna:$HOME/notes"
+```
+
+Keep this list narrow. Do **not** point it at `$HOME`, `~/.ssh`, cloud credential directories, password stores, or any folder that contains tokens or API keys.
+
+If you need broader shell execution such as test runners, extend `skills/cli-subagent/policies/subagent_safety.toml` locally after reviewing the risk. The published default policy is intentionally conservative.
+
+### 4. Choose Your Auth Mode
 
 #### Free-Only (No Paid Fallback)
 
@@ -166,7 +181,9 @@ EOF
 chmod 600 ~/.gemini-cli/workspace-paid/.env
 ```
 
-### 4. Configure Model
+Never put `.env` files or Google Cloud service-account JSON keys inside this repository. `.gitignore` blocks common secret filenames, but service-account JSON files often have arbitrary names, so review tracked `.json` files manually before publishing.
+
+### 5. Configure Model
 
 The dispatch script defaults to `gemini-3.1-pro-preview`, which is the currently recommended model for subagent tasks (best balance of quality, speed, and tool-use reliability).
 
@@ -179,7 +196,7 @@ export GEMINI_SUBAGENT_MODEL="gemini-3.1-pro-preview"
 
 > **Note:** Always specify a model explicitly. Using `auto` routing adds 1.2–14x latency and may select inferior models. See [implementation notes](skills/cli-subagent/references/implementation_notes.md) for details.
 
-### 5. Test
+### 6. Test
 
 ```bash
 # Create a test session directory
@@ -197,7 +214,7 @@ bash skills/cli-subagent/scripts/dispatch.sh "$SESSION_DIR" "test"
 cat "$SESSION_DIR/subagent_result_test.md"
 ```
 
-### 6. Install VS Code Extension (Optional)
+### 7. Install VS Code Extension (Optional)
 
 ```bash
 cd extension/dispatch-monitor
@@ -243,19 +260,22 @@ high|medium|low
 
 ## Safety Policy
 
-The `subagent_safety.toml` policy file blocks destructive operations:
+The published `subagent_safety.toml` policy is intentionally conservative:
 
-| Denied | Why |
-|--------|-----|
-| `rm -r`, `rmdir`, `unlink` | Prevent data loss |
-| `sudo`, `chmod`, `chown` | No privilege escalation |
-| `kill`, `pkill`, `reboot` | No process/system control |
-| `mkfs`, `dd`, `fdisk` | No disk operations |
-| `curl\|sh`, `wget\|sh` | No remote code execution |
-| `npm install -g`, `pip install`, `apt install` | No package installation |
-| `git reset --hard`, `git push -f` | No destructive git ops |
+| Allowed by default | Notes |
+|--------------------|-------|
+| `read_file` / `write_file` / `replace` | Limited to directories you pass via `GEMINI_SUBAGENT_INCLUDE_DIRS` |
+| Limited shell metadata + git inspection | `pwd`, `which`, `git diff`, `git show`, `git log`, etc. |
+| `google_web_search`, `web_fetch` | Enabled for research tasks |
 
-Read access to files, web search, and safe shell commands are allowed.
+| Denied by default | Why |
+|-------------------|-----|
+| Destructive shell ops (`rm -r`, `unlink`, `dd`, `mkfs`, `git reset --hard`) | Prevent data loss |
+| Privilege / ownership changes (`sudo`, `chmod`, `chown`) | No privilege escalation |
+| Arbitrary shell execution outside the allowlist | Prevent silent overreach in `--yolo` mode |
+| Package installs and remote-script piping | Avoid supply-chain and environment mutation |
+
+If you want the subagent to touch real code, you must configure `GEMINI_SUBAGENT_INCLUDE_DIRS`. If you want it to run tests or other broader shell commands, extend the policy locally instead of expanding the default release policy.
 
 ## Configuration
 
@@ -264,11 +284,11 @@ Read access to files, web search, and safe shell commands are allowed.
 | Variable | Default | Description |
 |----------|---------|-------------|
 | `DISPATCH_AUTH` | `auto` | Auth mode: `free` (no fallback), `paid` (paid only), or `auto` (try free, fallback to paid) |
-| `GEMINI_CLI_HOME` | `~/.gemini-cli` | Gemini CLI config directory (isolates from Antigravity's `~/.gemini`) |
+| `GEMINI_CLI_HOME` | unset | Optional Gemini CLI config directory override (recommended: `~/.gemini-cli` to isolate from Antigravity's `~/.gemini`) |
 | `GEMINI_SUBAGENT_MODEL` | `gemini-3.1-pro-preview` | Model to use for subagent calls |
 | `GEMINI_SUBAGENT_WORK_FREE` | `~/.gemini-cli/subagent_workspace` | Free channel workspace path |
 | `GEMINI_SUBAGENT_WORK_PAID` | `~/.gemini-cli/workspace-paid` | Paid channel workspace path |
-| `GEMINI_SUBAGENT_INCLUDE_DIRS` | `$HOME` | Colon-separated directories the subagent can access |
+| `GEMINI_SUBAGENT_INCLUDE_DIRS` | unset | Colon-separated directory whitelist for file tools |
 
 ### dispatch.sh Timeouts
 

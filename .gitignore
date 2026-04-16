@@ -21,6 +21,8 @@ __pycache__/
 .env.*
 *.json.key
 *credentials*
+*service-account*.json
+firebase-adminsdk-*.json
 *.pem
 *.key
 *.p12

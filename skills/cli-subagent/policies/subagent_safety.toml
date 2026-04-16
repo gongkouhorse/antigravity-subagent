@@ -1,0 +1,171 @@
+# Subagent Safety Policy
+# Loaded via --policy flag in dispatch.sh
+# Principle: broad read access, controlled write/execute
+
+# === DENY: Destructive shell commands (highest priority) ===
+
+[[rule]]
+toolName = "run_shell_command"
+commandRegex = "^\\s*rm\\s+-r"
+decision = "deny"
+priority = 999
+deny_message = "Recursive deletion is prohibited."
+
+[[rule]]
+toolName = "run_shell_command"
+commandRegex = "^\\s*sudo\\b"
+decision = "deny"
+priority = 999
+deny_message = "sudo is prohibited in subagent context."
+
+[[rule]]
+toolName = "run_shell_command"
+commandRegex = "^\\s*chmod\\b"
+decision = "deny"
+priority = 999
+deny_message = "Permission changes are prohibited."
+
+[[rule]]
+toolName = "run_shell_command"
+commandRegex = "^\\s*chown\\b"
+decision = "deny"
+priority = 999
+deny_message = "Ownership changes are prohibited."
+
+[[rule]]
+toolName = "run_shell_command"
+commandRegex = "mv\\s+.*\\s+/(?!tmp|home)"
+decision = "deny"
+priority = 999
+deny_message = "Moving files to system directories is prohibited."
+
+[[rule]]
+toolName = "run_shell_command"
+commandRegex = "^\\s*kill\\b"
+decision = "deny"
+priority = 999
+deny_message = "Killing processes is prohibited."
+
+[[rule]]
+toolName = "run_shell_command"
+commandRegex = "^\\s*pkill\\b"
+decision = "deny"
+priority = 999
+deny_message = "Killing processes is prohibited."
+
+[[rule]]
+toolName = "run_shell_command"
+commandRegex = "^\\s*reboot\\b|^\\s*shutdown\\b|^\\s*poweroff\\b"
+decision = "deny"
+priority = 999
+deny_message = "System power operations are prohibited."
+
+[[rule]]
+toolName = "run_shell_command"
+commandRegex = "mkfs|dd\\s+.*of=/dev|fdisk|parted"
+decision = "deny"
+priority = 999
+deny_message = "Disk operations are prohibited."
+
+[[rule]]
+toolName = "run_shell_command"
+commandRegex = "curl.*\\|\\s*(ba)?sh|wget.*\\|\\s*(ba)?sh"
+decision = "deny"
+priority = 999
+deny_message = "Piping remote scripts to shell is prohibited."
+
+[[rule]]
+toolName = "run_shell_command"
+commandRegex = "npm\\s+install\\s+-g|pip\\s+install|apt\\s+install|apt-get\\s+install"
+decision = "deny"
+priority = 999
+deny_message = "Package installation is prohibited."
+
+[[rule]]
+toolName = "run_shell_command"
+commandRegex = "^\\s*rmdir\\b"
+decision = "deny"
+priority = 999
+deny_message = "rmdir is prohibited."
+
+[[rule]]
+toolName = "run_shell_command"
+commandRegex = "^\\s*halt\\b"
+decision = "deny"
+priority = 999
+deny_message = "halt is prohibited."
+
+[[rule]]
+toolName = "run_shell_command"
+commandRegex = "^\\s*unlink\\b"
+decision = "deny"
+priority = 999
+deny_message = "unlink is prohibited."
+
+[[rule]]
+toolName = "run_shell_command"
+commandRegex = "\\bdd\\b"
+decision = "deny"
+priority = 999
+deny_message = "dd command is prohibited."
+
+[[rule]]
+toolName = "run_shell_command"
+commandRegex = "iptables"
+decision = "deny"
+priority = 999
+deny_message = "Firewall modification is prohibited."
+
+[[rule]]
+toolName = "run_shell_command"
+commandRegex = "git\\s+(reset\\s+--hard|push\\s+(-f|--force)|clean\\s+-f)"
+decision = "deny"
+priority = 999
+deny_message = "Destructive git operations are prohibited."
+
+# === ALLOW: Safe read/diagnostic commands ===
+
+[[rule]]
+toolName = "run_shell_command"
+commandPrefix = ["cat ", "head ", "tail ", "wc ", "grep ", "find ", "ls ", "stat ", "file ", "echo ", "printf ", "date", "pwd", "whoami", "uname", "env", "printenv", "id ", "which ", "type "]
+decision = "allow"
+priority = 100
+
+# === ALLOW: Safe write commands (limited to /tmp) ===
+
+[[rule]]
+toolName = "run_shell_command"
+commandRegex = "^(cat|echo|printf|tee)\\s+.*>\\s*/tmp/"
+decision = "allow"
+priority = 100
+
+# === ALLOW: All read-only file tools ===
+
+[[rule]]
+toolName = ["read_file", "list_directory", "grep_search", "glob", "codebase_investigator"]
+decision = "allow"
+priority = 100
+
+# === ALLOW: File write tools (auto_edit handles this, but explicit for clarity) ===
+
+[[rule]]
+toolName = ["write_file", "replace"]
+decision = "allow"
+priority = 100
+
+# === ALLOW: Web and search tools ===
+
+[[rule]]
+toolName = ["google_web_search", "web_fetch"]
+decision = "allow"
+priority = 100
+
+# === CATCH-ALL: Allow remaining shell commands not blocked by deny rules ===
+# Priority 10 (lowest) — deny rules at 999 always take precedence.
+# Without this, auto_edit mode falls back to ask_user for unmatched shell
+# commands, which blocks in headless mode.
+
+[[rule]]
+toolName = "run_shell_command"
+decision = "allow"
+priority = 10

@@ -1,0 +1,43 @@
+Output ONLY structured Markdown (no JSON, no extra preamble). Follow this template exactly:
+
+## Summary
+1-3 sentence conclusion. This is the ONLY part the orchestrator always reads.
+Make it self-contained — the orchestrator decides next steps from this alone.
+
+## Confidence
+high|medium|low
+
+## Findings
+- Finding 1 with specifics
+- Finding 2 with specifics
+
+## Actions Taken
+- Read file X
+- Ran command Y
+- Searched for Z
+
+## Alternatives Considered
+- Approach A: rejected because ...
+- Approach B: rejected because ...
+
+## Modifications
+(Include this section ONLY if you modified files. Omit entirely otherwise.)
+
+### path/to/modified_file.py
+**Rationale**: Why this change was made.
+
+```diff
+-old line
++new line
+ unchanged context line
+```
+
+IMPORTANT RULES:
+- `## Summary` must be self-contained — the orchestrator decides next steps from it alone
+- `## Confidence` reflects how certain you are: high, medium, or low
+- `## Findings` and `## Actions Taken` are for deep-dive verification — only read when summary raises questions
+- `## Modifications` appears ONLY if you modified files. Use unified diff format for each file.
+- If a file cannot be read, note "FILE_UNREADABLE: <path>" in Findings
+- If a question cannot be answered from available information, say so explicitly and set Confidence to low
+- Do NOT wrap output in code fences or JSON
+- Do NOT include any text before "## Summary"

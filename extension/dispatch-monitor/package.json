@@ -1,0 +1,65 @@
+{
+  "name": "dispatch-monitor",
+  "displayName": "Dispatch Monitor",
+  "description": "Real-time status bar monitor for Gemini CLI subagent dispatches — watches status files and displays progress in VS Code.",
+  "version": "0.2.0",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/user/antigravity-subagent"
+  },
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "extensionKind": ["workspace"],
+  "categories": [
+    "Other"
+  ],
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "main": "./out/extension.js",
+  "contributes": {
+    "configuration": {
+      "title": "Dispatch Monitor",
+      "properties": {
+        "dispatchMonitor.brainDir": {
+          "type": "string",
+          "default": "",
+          "markdownDescription": "Path to the brain directory containing subagent status files. Defaults to `~/.gemini/antigravity/brain`."
+        },
+        "dispatchMonitor.autoHideDelay": {
+          "type": "number",
+          "default": 3000,
+          "description": "Delay in milliseconds before hiding status bar item after dispatch completes."
+        },
+        "dispatchMonitor.enabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "Enable or disable the Dispatch Monitor status bar."
+        }
+      }
+    },
+    "commands": [
+      {
+        "command": "dispatchMonitor.showStatus",
+        "title": "Dispatch Monitor: Show Active Dispatches"
+      },
+      {
+        "command": "dispatchMonitor.openStatusFile",
+        "title": "Dispatch Monitor: Open Status File"
+      }
+    ]
+  },
+  "scripts": {
+    "vscode:prepublish": "npm run compile",
+    "compile": "tsc -p ./",
+    "watch": "tsc -watch -p ./",
+    "lint": "eslint src --ext ts"
+  },
+  "devDependencies": {
+    "@types/node": "^20.0.0",
+    "@types/vscode": "^1.85.0",
+    "typescript": "^5.3.0"
+  }
+}
